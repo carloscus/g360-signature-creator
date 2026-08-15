@@ -1,4 +1,5 @@
 :root {
+  color-scheme: dark;
   --primary-color: #00796B;
   --primary-hover: #005A4F;
   --button-bg: #00796B;
@@ -23,6 +24,8 @@
   --input-border: rgba(255, 255, 255, 0.30);
   --input-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.25);
   --input-focus-shadow: 0 0 0 3px rgba(0, 121, 107, 0.25);
+  --input-option-bg: #20212d;
+  --input-option-hover: #2b3340;
   --placeholder-color: rgba(255, 255, 255, 0.35);
 
   /* Elementos UI */
@@ -47,6 +50,7 @@
 }
 
 [data-theme="light"] {
+  color-scheme: light;
   --bg-app: linear-gradient(135deg, #e2e8f0 0%, #f8fafc 100%);
   --bg-sidebar: #ffffff;
   --bg-surface: #f1f5f9;
@@ -60,6 +64,8 @@
   --input-border: #cbd5e1;
   --input-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.06);
   --input-focus-shadow: 0 0 0 3px rgba(0, 121, 107, 0.15);
+  --input-option-bg: #ffffff;
+  --input-option-hover: #e2e8f0;
   --placeholder-color: rgba(15, 23, 42, 0.35);
 
   --form-row-bg: rgba(15, 23, 42, 0.02);
@@ -776,10 +782,11 @@ select.input-35 {
   background-size: 10px;
   padding-right: 32px;
   cursor: pointer;
+  color-scheme: inherit;
 }
 
 select.input-35 option {
-  background-color: var(--input-bg);
+  background-color: var(--input-option-bg);
   color: var(--input-text);
   padding: 8px 12px;
   background-image: none;
@@ -788,7 +795,7 @@ select.input-35 option {
 select.input-35 option:hover,
 select.input-35 option:focus,
 select.input-35 option:active {
-  background-color: var(--bg-surface-hover);
+  background-color: var(--input-option-hover);
 }
 
 select.input-35 option:checked {
@@ -799,9 +806,17 @@ select.input-35 option:checked {
 .toggle-label {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   cursor: pointer;
   margin-left: 6px;
   flex-shrink: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-primary);
+  gap: 0.25rem;
+  min-height: 32px;
+  border-radius: 6px;
 }
 
 .toggle-label input[type="checkbox"] {
@@ -817,6 +832,37 @@ select.input-35 option:checked {
 
 .toggle-label:hover .toggle-icon {
   opacity: 1;
+}
+
+.toggle-state {
+  color: var(--text-secondary);
+  font-size: 0.625rem;
+  font-weight: 600;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.toggle-label[aria-pressed="true"] {
+  color: var(--primary-color);
+}
+
+.toggle-label[aria-pressed="true"] .toggle-state {
+  color: var(--primary-color);
+}
+
+.toggle-label[aria-pressed="false"] {
+  color: var(--text-secondary);
+  opacity: 0.8;
+}
+
+.toggle-label[aria-pressed="false"] .toggle-icon {
+  opacity: 0.65;
+}
+
+.toggle-label:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--input-focus-shadow);
+  border-radius: 6px;
 }
 
 [data-theme="light"] select.input-35 {

@@ -5,8 +5,8 @@ interface SocialSectionProps {
   onChange: (field: keyof FormData, value: string | boolean | number) => void;
 }
 
-function ToggleIcon({ visible }: { visible: boolean }) {
-  return visible ? (
+function ToggleIcon({ visible }: { visible: () => boolean }) {
+  return visible() ? (
     <svg class="toggle-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
       <circle cx="12" cy="12" r="3" />
@@ -16,6 +16,24 @@ function ToggleIcon({ visible }: { visible: boolean }) {
       <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24" />
       <line x1="1" y1="1" x2="23" y2="23" />
     </svg>
+  );
+}
+
+function VisibilityToggle(props: { network: string; visible: () => boolean; onToggle: () => void }) {
+  const action = () => props.visible() ? `Ocultar ${props.network} en la firma` : `Mostrar ${props.network} en la firma`;
+
+  return (
+    <button
+      type="button"
+      class="toggle-label"
+      title={action()}
+      aria-label={action()}
+      aria-pressed={props.visible()}
+      onClick={props.onToggle}
+    >
+      <ToggleIcon visible={props.visible} />
+      <span class="toggle-state">{props.visible() ? 'Visible' : 'Oculto'}</span>
+    </button>
   );
 }
 
@@ -45,14 +63,7 @@ export function SocialSection(props: SocialSectionProps) {
             value={props.formData.facebook}
             onInput={(e) => props.onChange('facebook', e.currentTarget.value)}
           />
-          <label class="toggle-label" title={props.formData.showFacebook ? 'Ocultar en la firma' : 'Mostrar en la firma'} aria-label={props.formData.showFacebook ? 'Ocultar Facebook en la firma' : 'Mostrar Facebook en la firma'}>
-            <input
-              type="checkbox"
-              checked={props.formData.showFacebook}
-              onChange={(e) => props.onChange('showFacebook', e.currentTarget.checked)}
-            />
-            <ToggleIcon visible={props.formData.showFacebook} />
-          </label>
+          <VisibilityToggle network="Facebook" visible={() => props.formData.showFacebook} onToggle={() => props.onChange('showFacebook', !props.formData.showFacebook)} />
         </div>
       </div>
 
@@ -68,14 +79,7 @@ export function SocialSection(props: SocialSectionProps) {
             value={props.formData.instagram}
             onInput={(e) => props.onChange('instagram', e.currentTarget.value)}
           />
-          <label class="toggle-label" title={props.formData.showInstagram ? 'Ocultar en la firma' : 'Mostrar en la firma'} aria-label={props.formData.showInstagram ? 'Ocultar Instagram en la firma' : 'Mostrar Instagram en la firma'}>
-            <input
-              type="checkbox"
-              checked={props.formData.showInstagram}
-              onChange={(e) => props.onChange('showInstagram', e.currentTarget.checked)}
-            />
-            <ToggleIcon visible={props.formData.showInstagram} />
-          </label>
+          <VisibilityToggle network="Instagram" visible={() => props.formData.showInstagram} onToggle={() => props.onChange('showInstagram', !props.formData.showInstagram)} />
         </div>
       </div>
 
@@ -91,14 +95,7 @@ export function SocialSection(props: SocialSectionProps) {
             value={props.formData.youtube}
             onInput={(e) => props.onChange('youtube', e.currentTarget.value)}
           />
-          <label class="toggle-label" title={props.formData.showYoutube ? 'Ocultar en la firma' : 'Mostrar en la firma'} aria-label={props.formData.showYoutube ? 'Ocultar YouTube en la firma' : 'Mostrar YouTube en la firma'}>
-            <input
-              type="checkbox"
-              checked={props.formData.showYoutube}
-              onChange={(e) => props.onChange('showYoutube', e.currentTarget.checked)}
-            />
-            <ToggleIcon visible={props.formData.showYoutube} />
-          </label>
+          <VisibilityToggle network="YouTube" visible={() => props.formData.showYoutube} onToggle={() => props.onChange('showYoutube', !props.formData.showYoutube)} />
         </div>
       </div>
 
@@ -114,14 +111,7 @@ export function SocialSection(props: SocialSectionProps) {
             value={props.formData.tiktok}
             onInput={(e) => props.onChange('tiktok', e.currentTarget.value)}
           />
-          <label class="toggle-label" title={props.formData.showTiktok ? 'Ocultar en la firma' : 'Mostrar en la firma'} aria-label={props.formData.showTiktok ? 'Ocultar TikTok en la firma' : 'Mostrar TikTok en la firma'}>
-            <input
-              type="checkbox"
-              checked={props.formData.showTiktok}
-              onChange={(e) => props.onChange('showTiktok', e.currentTarget.checked)}
-            />
-            <ToggleIcon visible={props.formData.showTiktok} />
-          </label>
+          <VisibilityToggle network="TikTok" visible={() => props.formData.showTiktok} onToggle={() => props.onChange('showTiktok', !props.formData.showTiktok)} />
         </div>
       </div>
 
@@ -137,14 +127,7 @@ export function SocialSection(props: SocialSectionProps) {
             value={props.formData.linkedin}
             onInput={(e) => props.onChange('linkedin', e.currentTarget.value)}
           />
-          <label class="toggle-label" title={props.formData.showLinkedin ? 'Ocultar en la firma' : 'Mostrar LinkedIn en la firma'} aria-label={props.formData.showLinkedin ? 'Ocultar LinkedIn en la firma' : 'Mostrar LinkedIn en la firma'}>
-            <input
-              type="checkbox"
-              checked={props.formData.showLinkedin}
-              onChange={(e) => props.onChange('showLinkedin', e.currentTarget.checked)}
-            />
-            <ToggleIcon visible={props.formData.showLinkedin} />
-          </label>
+          <VisibilityToggle network="LinkedIn" visible={() => props.formData.showLinkedin} onToggle={() => props.onChange('showLinkedin', !props.formData.showLinkedin)} />
         </div>
       </div>
 
