@@ -6,24 +6,34 @@ export function sanitize(str: string): string {
   return div.innerHTML;
 }
 
-const DANGEROUS_PROTOCOLS = ['javascript:', 'data:', 'vbscript:', 'file:'];
-
-export function isSafeUrl(url: string): boolean {
-  const trimmed = url.trim().toLowerCase();
-  for (const proto of DANGEROUS_PROTOCOLS) {
-    if (trimmed.startsWith(proto)) return false;
+export function isSafeUrl(url: unknown): boolean {
+  if (typeof url !== 'string') return false;
+  try {
+    const parsed = new URL(url.trim());
+    return parsed.protocol === 'https:' || parsed.protocol === 'http:';
+  } catch {
+    return false;
   }
-  return true;
 }
 
-export function validateUrl(url: string): string | null {
+export function validateUrl(url: unknown): string | null {
   if (!isSafeUrl(url)) return 'Protocolo de URL no permitido';
-  try {
-    new URL(url);
-    return null;
-  } catch {
-    return 'URL no válida';
-  }
+  return null;
+}
+
+export function normalizeHttpUrl(url: unknown): string {
+  if (typeof url !== 'string') return '';
+  const trimmed = url.trim();
+  return isSafeUrl(trimmed) ? trimmed : '';
+}
+
+export function normalizeColor(value: unknown, fallback: string): string {
+  return typeof value === 'string' && /^#[\da-f]{6}$/i.test(value) ? value : fallback;
+}
+
+export function normalizeLineWidth(value: unknown): number {
+  const width = typeof value === 'number' ? value : Number(value);
+  return Number.isInteger(width) && width >= 1 && width <= 10 ? width : 4;
 }
 
 export function isValidEmail(email: string): boolean {
@@ -45,12 +55,12 @@ export function validateFields(formData: FormData): ValidationResult {
     isValid = false;
   }
 
-  if (formData.email && !isValidEmail(formData.email)) {
+  if (typeof formData.email === 'string' && formData.email && !isValidEmail(formData.email)) {
     errors.email = 'Formato de correo electrónico no válido';
     isValid = false;
   }
 
-  if (formData.enableDigitalSignature && formData.digitalSignatureUrl) {
+  if (formData.enableDigitalSignature && typeof formData.digitalSignatureUrl === 'string' && formData.digitalSignatureUrl) {
     const urlError = validateUrl(formData.digitalSignatureUrl);
     if (urlError) {
       errors.digitalSignatureUrl = urlError;
@@ -58,10 +68,18 @@ export function validateFields(formData: FormData): ValidationResult {
     }
   }
 
-  if (formData.bannerLink) {
+  if (typeof formData.bannerLink === 'string' && formData.bannerLink) {
     const urlError = validateUrl(formData.bannerLink);
     if (urlError) {
       errors.bannerLink = urlError;
+      isValid = false;
+    }
+  }
+
+  if (typeof formData.addressMapUrl === 'string' && formData.addressMapUrl) {
+    const urlError = validateUrl(formData.addressMapUrl);
+    if (urlError) {
+      errors.addressMapUrl = urlError;
       isValid = false;
     }
   }
@@ -95,6 +113,11 @@ export function validateField(
       }
       break;
     case 'bannerLink':
+      if (typeof value === 'string' && value) {
+        return validateUrl(value);
+      }
+      break;
+    case 'addressMapUrl':
       if (typeof value === 'string' && value) {
         return validateUrl(value);
       }

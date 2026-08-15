@@ -3,6 +3,7 @@ import { FormData } from '../types';
 interface ContactSectionProps {
   formData: FormData;
   onChange: (field: keyof FormData, value: string | boolean | number) => void;
+  errors: Record<string, string>;
 }
 
 export function ContactSection(props: ContactSectionProps) {
@@ -49,7 +50,7 @@ export function ContactSection(props: ContactSectionProps) {
               checked={props.formData.enableWhatsApp}
               onChange={(e) => props.onChange('enableWhatsApp', e.currentTarget.checked)}
             />
-            <label for="add-whatsapp">Wsp</label>
+            <label for="add-whatsapp">WhatsApp</label>
           </div>
           <div class="checkbox-pair">
             <input
@@ -59,7 +60,7 @@ export function ContactSection(props: ContactSectionProps) {
               checked={props.formData.enableTelegram}
               onChange={(e) => props.onChange('enableTelegram', e.currentTarget.checked)}
             />
-            <label for="add-telegram">Tlg</label>
+            <label for="add-telegram">Telegram</label>
           </div>
         </div>
       </div>
@@ -80,12 +81,14 @@ export function ContactSection(props: ContactSectionProps) {
         <input
           type="text"
           id="addressMapUrl"
-          class="input-35"
+          class={`input-35 ${props.errors.addressMapUrl ? 'error' : ''}`}
           placeholder="Link de Google Maps"
           title="URL de Google Maps para la dirección"
+          aria-describedby={props.errors.addressMapUrl ? 'error-addressMapUrl' : undefined}
           value={props.formData.addressMapUrl}
           onInput={(e) => props.onChange('addressMapUrl', e.currentTarget.value)}
         />
+        {props.errors.addressMapUrl && <span id="error-addressMapUrl" class="inline-error" role="alert">{props.errors.addressMapUrl}</span>}
       </div>
       <div class="form-row data-fields">
         <label class="label-10" for="mobile2">Móvil 2:</label>
@@ -107,7 +110,7 @@ export function ContactSection(props: ContactSectionProps) {
               checked={props.formData.enableWhatsApp2}
               onChange={(e) => props.onChange('enableWhatsApp2', e.currentTarget.checked)}
             />
-            <label for="add-whatsapp2">Wsp</label>
+              <label for="add-whatsapp2">WhatsApp</label>
           </div>
         </div>
       </div>

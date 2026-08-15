@@ -28,6 +28,7 @@ export interface FormData {
   socialIconColor: SocialIconColor;
   bannerLink: string;
   bannerAlt: string;
+  bannerImage: string | null;
   enableDigitalSignature: boolean;
   digitalSignatureUrl: string;
   logo: string | null;
@@ -85,6 +86,7 @@ export const DEFAULT_FORM_DATA: FormData = {
   socialIconColor: 'original',
   bannerLink: '',
   bannerAlt: '',
+  bannerImage: null,
   enableDigitalSignature: false,
   digitalSignatureUrl: '',
   logo: null,

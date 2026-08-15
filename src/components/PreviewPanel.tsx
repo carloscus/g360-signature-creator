@@ -2,6 +2,7 @@ import { Show } from 'solid-js';
 
 interface PreviewPanelProps {
   signatureHTML: string;
+  error: string | null;
   isLoading: boolean;
 }
 
@@ -17,6 +18,9 @@ export function PreviewPanel(props: PreviewPanelProps) {
         <Show when={props.isLoading} fallback={
           <Show when={props.signatureHTML} fallback={
             <div class="preview-placeholder">
+              <Show when={props.error}>
+                <p class="inline-error" role="alert">{props.error}</p>
+              </Show>
               <div class="preview-placeholder-icon">✉️</div>
               <p>Ingresa tu <strong>Nombre</strong> y <strong>Cargo</strong> para visualizar tu firma</p>
             </div>
@@ -26,7 +30,7 @@ export function PreviewPanel(props: PreviewPanelProps) {
             </div>
           </Show>
         }>
-          <div class="spinner" aria-label="Cargando recursos..."></div>
+            <div class="spinner" role="status" aria-live="polite" aria-label="Cargando recursos..."></div>
         </Show>
       </section>
     </main>

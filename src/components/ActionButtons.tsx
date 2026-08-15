@@ -16,6 +16,14 @@ interface ActionButtonsProps {
 export function ActionButtons(props: ActionButtonsProps) {
   const hasSignature = () => !!props.signatureHTML;
   const isBusy = () => props.isGenerating;
+  const modeDescription = () => {
+    switch (props.activeType) {
+      case 'full': return 'Completa: logo, contacto, redes, banner y mensaje eco.';
+      case 'medium': return 'Media: logo y contacto para el uso diario.';
+      case 'short': return 'Corta: datos esenciales para respuestas rápidas.';
+      case 'minimal': return 'Mínima: máxima compatibilidad con Zimbra y Carbonio.';
+    }
+  };
 
   return (
     <>
@@ -65,6 +73,7 @@ export function ActionButtons(props: ActionButtonsProps) {
           </Show>
         </button>
       </div>
+      <p class="signature-mode-help" aria-live="polite">{modeDescription()}</p>
       <div class="form-row buttons">
         <button
           type="button"

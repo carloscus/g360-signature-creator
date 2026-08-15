@@ -33,6 +33,7 @@ function getInitialTheme(): 'light' | 'dark' {
 export function App() {
   const [formData, setFormData, clearFormData] = useSignatureFormData<FormData>(DEFAULT_FORM_DATA);
   const [signatureHTML, setSignatureHTML] = createSignal<string>('');
+  const [previewError, setPreviewError] = createSignal<string | null>(null);
   const [activeType, setActiveType] = createSignal<SignatureType>('full');
   const [statusMessage, setStatusMessage] = createSignal<StatusMessageType | null>(null);
   const [errors, setErrors] = createSignal<Record<string, string>>({});
@@ -47,6 +48,10 @@ export function App() {
   const [confirmState, setConfirmState] = createSignal<{ message: string; onConfirm: () => void } | null>(null);
   const [showSavedIndicator, setShowSavedIndicator] = createSignal(false);
   const [isGenerating, setIsGenerating] = createSignal(false);
+  let sidebarElement: HTMLElement | undefined;
+  let confirmDialog: HTMLDivElement | undefined;
+  let previousSidebarFocus: HTMLElement | null = null;
+  let previousConfirmFocus: HTMLElement | null = null;
 
   const toggleTheme = () => {
     document.documentElement.classList.add('theme-transition');
@@ -141,7 +146,7 @@ export function App() {
   const handleFieldChange = (field: keyof FormData, value: string | boolean | number) => {
     setFormData(prev => ({ ...prev, [field]: value }));
     // Real-time field validation for critical fields
-    if (field === 'name' || field === 'position' || field === 'email' || field === 'digitalSignatureUrl' || field === 'bannerLink') {
+    if (field === 'name' || field === 'position' || field === 'email' || field === 'digitalSignatureUrl' || field === 'bannerLink' || field === 'addressMapUrl') {
       const error = validateField(field, value);
       setErrors(prev => {
         if (error) {
@@ -166,6 +171,21 @@ export function App() {
 
   const ALLOWED_IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/jpg', 'image/gif', 'image/webp', 'image/svg+xml'];
   const MAX_LOGO_SIZE_MB = 2;
+  const MAX_LOGO_DIMENSION = 4096;
+
+  const hasSafeImageDimensions = (file: File): Promise<boolean> => new Promise((resolve) => {
+    const objectUrl = URL.createObjectURL(file);
+    const image = new Image();
+    image.onload = () => {
+      URL.revokeObjectURL(objectUrl);
+      resolve(image.naturalWidth <= MAX_LOGO_DIMENSION && image.naturalHeight <= MAX_LOGO_DIMENSION);
+    };
+    image.onerror = () => {
+      URL.revokeObjectURL(objectUrl);
+      resolve(false);
+    };
+    image.src = objectUrl;
+  });
 
   const handleLogoUpload = async (file: File | null) => {
     if (!file) {
@@ -183,12 +203,18 @@ export function App() {
       return;
     }
 
+    if (!(await hasSafeImageDimensions(file))) {
+      setStatusMessage({ text: `La imagen debe ser válida y no superar ${MAX_LOGO_DIMENSION}px por lado.`, type: 'error' });
+      return;
+    }
+
     try {
       const base64 = await fileToBase64(file);
       setFormData(prev => ({ ...prev, logo: base64, logoType: 'upload' }));
       setUploadedLogoPreview(base64);
     } catch (err) {
       console.error('Error al procesar logo:', err);
+      setStatusMessage({ text: 'No se pudo procesar el logo. Prueba con otra imagen.', type: 'error' });
     }
   };
 
@@ -213,8 +239,10 @@ export function App() {
     try {
       const html = await generateSignature(type, formData(), config(), iconCache());
       setSignatureHTML(html);
+      setPreviewError(null);
     } catch (err) {
       console.error('Error generating preview:', err);
+      setPreviewError('No se pudo generar la firma. Revisa los enlaces y vuelve a intentarlo.');
     }
   };
 
@@ -270,6 +298,7 @@ export function App() {
       onConfirm: () => {
         clearFormData();
         setSignatureHTML('');
+        setPreviewError(null);
         setErrors({});
         setSvgPreview('');
         setUploadedLogoPreview(null);
@@ -291,6 +320,81 @@ export function App() {
   const closeSidebar = () => {
     setIsSidebarOpen(false);
   };
+
+  createEffect(() => {
+    if (!isSidebarOpen()) return;
+
+    previousSidebarFocus = document.activeElement as HTMLElement;
+    queueMicrotask(() => {
+      const firstFocusable = sidebarElement?.querySelector<HTMLElement>(
+        'button, input, select, textarea, [href], [tabindex]:not([tabindex="-1"])'
+      );
+      firstFocusable?.focus();
+    });
+
+    const handleSidebarKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        closeSidebar();
+        return;
+      }
+      if (event.key !== 'Tab' || !sidebarElement) return;
+      const focusable = Array.from(sidebarElement.querySelectorAll<HTMLElement>(
+        'button, input, select, textarea, [href], [tabindex]:not([tabindex="-1"])'
+      ));
+      if (focusable.length === 0) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+
+    document.addEventListener('keydown', handleSidebarKeyDown);
+    onCleanup(() => {
+      document.removeEventListener('keydown', handleSidebarKeyDown);
+      previousSidebarFocus?.focus?.();
+      previousSidebarFocus = null;
+    });
+  });
+
+  createEffect(() => {
+    if (!confirmState()) return;
+
+    previousConfirmFocus = document.activeElement as HTMLElement;
+    queueMicrotask(() => confirmDialog?.querySelector<HTMLButtonElement>('button')?.focus());
+
+    const handleConfirmKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        handleConfirmCancel();
+        return;
+      }
+      if (event.key !== 'Tab' || !confirmDialog) return;
+      const focusable = Array.from(confirmDialog.querySelectorAll<HTMLElement>('button'));
+      if (focusable.length === 0) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+
+    document.addEventListener('keydown', handleConfirmKeyDown);
+    onCleanup(() => {
+      document.removeEventListener('keydown', handleConfirmKeyDown);
+      previousConfirmFocus?.focus?.();
+      previousConfirmFocus = null;
+    });
+  });
 
   let imagesLoaded = false;
   createEffect(() => {
@@ -370,7 +474,13 @@ export function App() {
         onClick={closeSidebar}
       />
 
-      <aside id="sidebar" class={`sidebar ${isSidebarOpen() ? 'open' : ''}`}>
+      <aside
+        id="sidebar"
+        ref={sidebarElement}
+        class={`sidebar ${isSidebarOpen() ? 'open' : ''}`}
+        tabindex="-1"
+        aria-label="Formulario de firma corporativa"
+      >
         <header class="sidebar-header">
           <div class="sidebar-title-row">
             <div style="display:flex;align-items:center;gap:0.75rem;">
@@ -407,6 +517,7 @@ export function App() {
           <ContactSection
             formData={formData()}
             onChange={handleFieldChange}
+            errors={errors()}
           />
 
           <VisualCustomizationSection
@@ -423,6 +534,7 @@ export function App() {
             formData={formData()}
             onChange={handleFieldChange}
             errors={errors()}
+            onBannerChange={(bannerImage) => setFormData(prev => ({ ...prev, bannerImage }))}
           />
 
           <SocialSection
@@ -441,6 +553,7 @@ export function App() {
       <div class="main-column">
         <PreviewPanel
           signatureHTML={signatureHTML()}
+          error={previewError()}
           isLoading={isLoading()}
         />
         <ActionButtons
@@ -462,9 +575,10 @@ export function App() {
       />
 
       {confirmState() && (
-        <div class="modal-overlay" onClick={handleConfirmCancel} role="dialog" aria-modal="true" aria-label="Confirmar">
-          <div class="modal-content" onClick={(e) => e.stopPropagation()}>
+        <div class="modal-overlay" onClick={handleConfirmCancel} role="dialog" aria-modal="true" aria-labelledby="confirm-title" aria-describedby="modal-message">
+          <div class="modal-content" ref={confirmDialog} onClick={(e) => e.stopPropagation()}>
             <div class="modal-icon modal-icon-info">?</div>
+            <p id="confirm-title">Confirmar acción</p>
             <p id="modal-message">{confirmState()!.message}</p>
             <div class="confirm-actions">
               <button type="button" class="modal-close" onClick={handleConfirmAccept}>Confirmar</button>

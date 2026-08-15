@@ -244,6 +244,132 @@ body {
   user-select: none;
 }
 
+.section-hint {
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+  line-height: 1.45;
+  margin: -0.75rem 0 0.75rem;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.banner-custom-actions,
+.crop-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.banner-upload-button,
+.banner-reset-button {
+  min-height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.625rem 1rem;
+  border-radius: 8px;
+  border: 1px solid var(--border-color);
+  background: var(--btn-secondary-bg);
+  color: var(--text-primary);
+  cursor: pointer;
+  font-size: 0.8125rem;
+}
+
+.banner-upload-button:hover,
+.banner-reset-button:hover {
+  background: var(--btn-secondary-hover);
+  border-color: var(--primary-color);
+}
+
+.crop-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background: rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(4px);
+}
+
+.crop-modal-content {
+  width: min(100%, 560px);
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: 1.25rem;
+  border: 1px solid var(--modal-border);
+  border-radius: 12px;
+  background: var(--bg-modal);
+  color: var(--text-primary);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
+}
+
+.crop-modal-content h4 {
+  margin: 0 0 0.5rem;
+  font-size: 1rem;
+}
+
+.banner-crop-frame {
+  position: relative;
+  width: 100%;
+  max-width: 450px;
+  aspect-ratio: 5 / 1;
+  margin: 1rem auto;
+  overflow: hidden;
+  border: 2px solid var(--primary-color);
+  border-radius: 8px;
+  background: #111;
+}
+
+.banner-crop-frame img {
+  position: absolute;
+  max-width: none;
+  user-select: none;
+  cursor: grab;
+  touch-action: none;
+}
+
+.banner-crop-frame img:active {
+  cursor: grabbing;
+}
+
+.crop-control {
+  display: block;
+  margin: 0.75rem 0 0.25rem;
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.crop-modal-content input[type="range"] {
+  width: 100%;
+}
+
+.crop-actions {
+  justify-content: flex-end;
+  margin-top: 1rem;
+  margin-bottom: 0;
+}
+
+.crop-actions .button-40 {
+  flex: 0 1 auto;
+  max-width: none;
+  min-width: 140px;
+}
+
 .form-section input,
 .form-section select,
 .form-section textarea {
@@ -710,6 +836,13 @@ select.input-35 option:checked {
   border-radius: 0 0 8px 8px;
 }
 
+.signature-mode-help {
+  margin: -0.25rem 0 0.5rem;
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+  text-align: center;
+}
+
 .button-40 {
   flex: 1;
   max-width: 40%;
@@ -962,6 +1095,40 @@ select.input-35 option:checked {
 
 .remove-logo-btn:hover { background: #c62828; transform: scale(1.1); }
 
+@media (pointer: coarse) {
+  .hamburger-btn,
+  .theme-toggle,
+  .remove-logo-btn,
+  .toggle-label {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .toggle-label {
+    justify-content: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .theme-transition,
+  .theme-transition *,
+  .theme-transition *::before,
+  .theme-transition *::after,
+  .modal-overlay,
+  .modal-content,
+  .spinner,
+  .btn-loading::before {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .button-40:active,
+  .modal-close:hover,
+  .remove-logo-btn:hover {
+    transform: none;
+  }
+}
+
 @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 @keyframes scaleIn { from { transform: scale(0.9); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 
@@ -1009,6 +1176,8 @@ select.input-35 option:checked {
   .form-row { flex-direction: column; align-items: stretch; }
   .label-10 { text-align: left; margin-bottom: 4px; width: 100%; flex: none; }
   .input-35 { width: 100%; flex: none; }
+  .input-35,
+  .input-group .input-full { font-size: 16px; }
   .input-group { width: 100%; flex: none; flex-wrap: wrap; }
   .form-row .checkbox-group { width: 100%; justify-content: flex-end; margin-left: 0; margin-top: 4px; }
   .button-40 { max-width: 100%; min-width: 140px; }

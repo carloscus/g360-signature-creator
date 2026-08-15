@@ -13,8 +13,8 @@ flowchart TD
     B --> C[Preview en vivo]
     C --> D[Generacion HTML]
     D --> E[Copiar firma]
-    D --> F[Descargar PNG]
-    D --> G[Firma Zimbra]
+    D --> F[Firma Zimbra]
+    B --> G[Banner personalizado 5:1]
 ```
 
 ---
@@ -28,6 +28,8 @@ flowchart TD
 - [Instalación](#instalación)
 - [Desarrollo](#desarrollo)
 - [Build](#build)
+- [Deploy en GitHub Pages](#deploy-en-github-pages)
+- [Personalización del Banner](#personalización-del-banner)
 - [Zimbra / Carbonio](#zimbra--carbonio)
 - [Estructura del Proyecto](#estructura-del-proyecto)
 - [Familia G360](#familia-g360)
@@ -51,7 +53,9 @@ Generador web de firmas corporativas para CIPSA. Permite crear firmas de correo 
 - **6 Paletas de Colores**: Original (multicolor), Mono, Azul, Rojo, Verde, Outline
 - **Mensaje Eco**: Banner "Antes de imprimir, piensa en el medio ambiente" con bandera de Perú
 - **Logos SVG**: Logos vectoriales pre-cargados (logo1, logo2), conversión SVG → PNG bajo demanda
-- **Logo Personalizado**: Subir imagen propia con preview en vivo
+- **Logo Personalizado**: Subir imagen propia, ajustada proporcionalmente sin recortar el logotipo
+- **Banner Personalizado**: Subir una imagen, arrastrarla dentro de un recorte 5:1, ajustar zoom y restaurar el banner corporativo
+- **Enlace de Catálogos CIPSA**: Acción rápida para usar `https://kutt.to/Catalogos_Cip`
 - **Modal de Confirmación**: Para acciones destructivas (reiniciar formulario)
 - **Preview en Vivo**: Generación automática con debounce de 400ms
 - **Validación de Campos**: Nombre y cargo obligatorios, validación de URLs y emails
@@ -115,6 +119,38 @@ npm run build
 ```
 
 Genera los archivos estáticos en la carpeta `dist/`.
+
+---
+
+## Deploy en GitHub Pages
+
+El deploy se ejecuta automáticamente mediante GitHub Actions cuando hay un push a `main`. También puede iniciarse manualmente desde la pestaña **Actions** con `workflow_dispatch`.
+
+El workflow ejecuta, en este orden:
+
+1. Instala Node.js 22 y dependencias con `npm ci`.
+2. Ejecuta `npm run typecheck`.
+3. Ejecuta `npm run build` y genera `dist/`.
+4. Publica `dist/` como artefacto de GitHub Pages.
+5. Despliega el artefacto en el entorno `github-pages`.
+
+URL pública: https://carloscus.github.io/g360-signature-creator/
+
+> **Requisito del repositorio**: en GitHub, `Settings → Pages → Build and deployment → Source` debe estar configurado como **GitHub Actions**.
+
+---
+
+## Personalización del Banner
+
+El banner corporativo puede mantenerse como está o reemplazarse por una imagen propia:
+
+1. Seleccionar una imagen PNG, JPG o WebP de hasta 2 MB.
+2. Arrastrarla dentro del recuadro de proporción 5:1.
+3. Ajustar el zoom.
+4. Pulsar **Aplicar recorte**.
+5. Definir el enlace y el texto alternativo.
+
+La imagen se convierte a PNG de `450×90px` para conservar un resultado consistente en clientes de correo. El botón **Restaurar corporativo** recupera el banner CIPSA original.
 
 ---
 
@@ -190,7 +226,7 @@ g360-signature-creator/
         ├── PersonalDataSection.tsx  # Sección: nombre, cargo, email, teléfono
         ├── ContactSection.tsx       # Sección: extensión, móviles, dirección
         ├── VisualCustomizationSection.tsx  # Sección: logo, colores, línea
-        ├── BannerSection.tsx        # Sección: banner institucional
+        ├── BannerSection.tsx        # Banner, upload y recorte 5:1
         ├── SocialSection.tsx        # Sección: redes sociales + paleta
         ├── AdvancedConfigSection.tsx # Sección: firma digital
         ├── PreviewPanel.tsx         # Panel de vista previa

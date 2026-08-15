@@ -31,6 +31,7 @@ export function SocialSection(props: SocialSectionProps) {
           </span>
         </span>
       </h3>
+      <p class="section-hint">Los enlaces corporativos son editables. Reemplázalos por los perfiles propios del vendedor cuando corresponda.</p>
 
       <div class="social-field">
         <label class="label-10" for="facebook">Facebook:</label>
@@ -44,7 +45,7 @@ export function SocialSection(props: SocialSectionProps) {
             value={props.formData.facebook}
             onInput={(e) => props.onChange('facebook', e.currentTarget.value)}
           />
-          <label class="toggle-label" title={props.formData.showFacebook ? 'Ocultar en la firma' : 'Mostrar en la firma'}>
+          <label class="toggle-label" title={props.formData.showFacebook ? 'Ocultar en la firma' : 'Mostrar en la firma'} aria-label={props.formData.showFacebook ? 'Ocultar Facebook en la firma' : 'Mostrar Facebook en la firma'}>
             <input
               type="checkbox"
               checked={props.formData.showFacebook}
@@ -67,7 +68,7 @@ export function SocialSection(props: SocialSectionProps) {
             value={props.formData.instagram}
             onInput={(e) => props.onChange('instagram', e.currentTarget.value)}
           />
-          <label class="toggle-label" title={props.formData.showInstagram ? 'Ocultar en la firma' : 'Mostrar en la firma'}>
+          <label class="toggle-label" title={props.formData.showInstagram ? 'Ocultar en la firma' : 'Mostrar en la firma'} aria-label={props.formData.showInstagram ? 'Ocultar Instagram en la firma' : 'Mostrar Instagram en la firma'}>
             <input
               type="checkbox"
               checked={props.formData.showInstagram}
@@ -90,7 +91,7 @@ export function SocialSection(props: SocialSectionProps) {
             value={props.formData.youtube}
             onInput={(e) => props.onChange('youtube', e.currentTarget.value)}
           />
-          <label class="toggle-label" title={props.formData.showYoutube ? 'Ocultar en la firma' : 'Mostrar en la firma'}>
+          <label class="toggle-label" title={props.formData.showYoutube ? 'Ocultar en la firma' : 'Mostrar en la firma'} aria-label={props.formData.showYoutube ? 'Ocultar YouTube en la firma' : 'Mostrar YouTube en la firma'}>
             <input
               type="checkbox"
               checked={props.formData.showYoutube}
@@ -113,7 +114,7 @@ export function SocialSection(props: SocialSectionProps) {
             value={props.formData.tiktok}
             onInput={(e) => props.onChange('tiktok', e.currentTarget.value)}
           />
-          <label class="toggle-label" title={props.formData.showTiktok ? 'Ocultar en la firma' : 'Mostrar en la firma'}>
+          <label class="toggle-label" title={props.formData.showTiktok ? 'Ocultar en la firma' : 'Mostrar en la firma'} aria-label={props.formData.showTiktok ? 'Ocultar TikTok en la firma' : 'Mostrar TikTok en la firma'}>
             <input
               type="checkbox"
               checked={props.formData.showTiktok}
@@ -136,7 +137,7 @@ export function SocialSection(props: SocialSectionProps) {
             value={props.formData.linkedin}
             onInput={(e) => props.onChange('linkedin', e.currentTarget.value)}
           />
-          <label class="toggle-label" title={props.formData.showLinkedin ? 'Ocultar en la firma' : 'Mostrar en la firma'}>
+          <label class="toggle-label" title={props.formData.showLinkedin ? 'Ocultar en la firma' : 'Mostrar LinkedIn en la firma'} aria-label={props.formData.showLinkedin ? 'Ocultar LinkedIn en la firma' : 'Mostrar LinkedIn en la firma'}>
             <input
               type="checkbox"
               checked={props.formData.showLinkedin}

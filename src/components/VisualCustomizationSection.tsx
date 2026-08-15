@@ -30,6 +30,7 @@ export function VisualCustomizationSection(props: VisualCustomizationSectionProp
           </span>
         </span>
       </h3>
+      <p class="section-hint">El logo se ajusta proporcionalmente para conservar completo el isotipo o logotipo. Para campañas, usa el recortador del banner.</p>
       <div class="form-row">
         <label class="label-10" for="logo-upload">Subir imagen o logo:</label>
         <div class="input-group input-35">

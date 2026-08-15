@@ -1,5 +1,5 @@
 import { FormData, SignatureType, AppConfig, SocialIconColor } from '../types';
-import { sanitize } from './validation';
+import { normalizeColor, normalizeHttpUrl, normalizeLineWidth, sanitize } from './validation';
 
 const STYLES = {
   contactRow: `margin: 3px 0; color: #333333; font-size: 9pt; font-family: Arial, Helvetica, sans-serif;`,
@@ -219,7 +219,8 @@ export async function fileToBase64(file: File, maxWidth = 90, maxHeight = 90): P
         ctx?.drawImage(img, 0, 0, width, height);
 
         const quality = file.type === 'image/jpeg' || file.type === 'image/jpg' ? 0.7 : 0.8;
-        resolve(canvas.toDataURL(file.type, quality));
+        // Rasterize every upload to PNG so generated signatures never embed active SVG markup.
+        resolve(canvas.toDataURL('image/png', quality));
       };
       img.onerror = reject;
       img.src = event.target?.result as string;
@@ -230,39 +231,44 @@ export async function fileToBase64(file: File, maxWidth = 90, maxHeight = 90): P
 }
 
 export function prepareFormData(formData: FormData): FormData {
+  const stringValue = (value: unknown): string => typeof value === 'string' ? value : '';
+  const socialIconColors: SocialIconColor[] = ['original', 'mono', 'blue', 'red', 'green', 'outline'];
+  const socialIconColor = socialIconColors.includes(formData.socialIconColor) ? formData.socialIconColor : 'original';
+
   return {
-    name: sanitize(formData.name?.trim() || ''),
-    position: sanitize(formData.position?.trim() || ''),
-    email: sanitize(formData.email?.trim() || ''),
-    phone: sanitize(formData.phone?.trim() || ''),
-    extension: sanitize(formData.extension?.trim() || ''),
-    mobile: sanitize(formData.mobile?.trim() || ''),
-    mobile2: sanitize(formData.mobile2?.trim() || ''),
+    name: sanitize(stringValue(formData.name).trim()),
+    position: sanitize(stringValue(formData.position).trim()),
+    email: sanitize(stringValue(formData.email).trim()),
+    phone: sanitize(stringValue(formData.phone).trim()),
+    extension: sanitize(stringValue(formData.extension).trim()),
+    mobile: sanitize(stringValue(formData.mobile).trim()),
+    mobile2: sanitize(stringValue(formData.mobile2).trim()),
     enableWhatsApp: !!formData.enableWhatsApp,
     enableWhatsApp2: !!formData.enableWhatsApp2,
     enableTelegram: !!formData.enableTelegram,
-    address: sanitize(formData.address?.trim() || ''),
-    addressMapUrl: sanitize(formData.addressMapUrl?.trim() || ''),
-    facebook: sanitize(formData.facebook?.trim() || ''),
+    address: sanitize(stringValue(formData.address).trim()),
+    addressMapUrl: normalizeHttpUrl(formData.addressMapUrl),
+    facebook: sanitize(stringValue(formData.facebook).trim()),
     showFacebook: !!formData.showFacebook,
-    instagram: sanitize(formData.instagram?.trim() || ''),
+    instagram: sanitize(stringValue(formData.instagram).trim()),
     showInstagram: !!formData.showInstagram,
-    youtube: sanitize(formData.youtube?.trim() || ''),
+    youtube: sanitize(stringValue(formData.youtube).trim()),
     showYoutube: !!formData.showYoutube,
-    tiktok: sanitize(formData.tiktok?.trim() || ''),
+    tiktok: sanitize(stringValue(formData.tiktok).trim()),
     showTiktok: !!formData.showTiktok,
-    linkedin: sanitize(formData.linkedin?.trim() || ''),
+    linkedin: sanitize(stringValue(formData.linkedin).trim()),
     showLinkedin: !!formData.showLinkedin,
-    lineColor: formData.lineColor || '#003366',
-    lineWidth: formData.lineWidth || 4,
-    logoType: formData.logoType || 'logo1',
-    logoColor: formData.logoColor || '#e22721',
-    socialIconColor: formData.socialIconColor || 'original',
-    bannerLink: sanitize(formData.bannerLink?.trim() || ''),
-    bannerAlt: sanitize(formData.bannerAlt?.trim() || ''),
+    lineColor: normalizeColor(formData.lineColor, '#003366'),
+    lineWidth: normalizeLineWidth(formData.lineWidth),
+    logoType: ['logo1', 'logo2', 'none', 'upload'].includes(formData.logoType) ? formData.logoType : 'logo1',
+    logoColor: normalizeColor(formData.logoColor, '#e22721'),
+    socialIconColor,
+    bannerLink: normalizeHttpUrl(formData.bannerLink),
+    bannerAlt: sanitize(stringValue(formData.bannerAlt).trim()),
+    bannerImage: typeof formData.bannerImage === 'string' && /^data:image\/png;base64,/i.test(formData.bannerImage) ? formData.bannerImage : null,
     enableDigitalSignature: !!formData.enableDigitalSignature,
-    digitalSignatureUrl: sanitize(formData.digitalSignatureUrl?.trim() || ''),
-    logo: formData.logo || null,
+    digitalSignatureUrl: normalizeHttpUrl(formData.digitalSignatureUrl),
+    logo: typeof formData.logo === 'string' && /^data:image\/(png|jpe?g|gif|webp);base64,/i.test(formData.logo) ? formData.logo : null,
   };
 }
 
@@ -353,9 +359,14 @@ async function generateSocialHTML(
   for (const sc of socialConfigs) {
     let url = sc.url;
     if (url && sc.show) {
-      url = sc.key === 'instagram' || sc.key === 'facebook'
-        ? `https://${sc.key}.com/${url.replace(/^@/, '')}`
-        : url.startsWith('http') ? url : `https://${url}`;
+      const normalizedUrl = normalizeHttpUrl(url);
+      if (normalizedUrl) {
+        url = normalizedUrl;
+      } else if (sc.key === 'instagram' || sc.key === 'facebook') {
+        url = `https://${sc.key}.com/${encodeURIComponent(url.replace(/^@/, ''))}`;
+      } else {
+        url = `https://${url}`;
+      }
     } else {
       continue;
     }
@@ -383,9 +394,11 @@ async function generateSocialHTML(
 function generateBannerHTML(type: SignatureType, hasLogo: boolean, config: AppConfig, fields: FormData): string {
   if (type !== 'full') return '';
 
+  const imageSrc = fields.bannerImage || config.base64Images.bannerImage || 'images/baner_lineas.png';
+  const bannerImg = `<img src="${imageSrc}" alt="${fields.bannerAlt || 'Banner'}" style="${STYLES.banner}">`;
   const bannerSrc = fields.bannerLink && fields.bannerLink.trim()
-    ? `<a href="${fields.bannerLink.trim()}" target="_blank" rel="noopener noreferrer"><img src="${config.base64Images.bannerImage || 'images/baner_lineas.png'}" alt="${fields.bannerAlt || 'Banner'}" style="${STYLES.banner}"></a>`
-    : `<img src="${config.base64Images.bannerImage || 'images/baner_lineas.png'}" alt="${fields.bannerAlt || 'Banner'}" style="${STYLES.banner}">`;
+    ? `<a href="${fields.bannerLink.trim()}" target="_blank" rel="noopener noreferrer">${bannerImg}</a>`
+    : bannerImg;
 
   const cols = hasLogo ? 2 : 1;
 
