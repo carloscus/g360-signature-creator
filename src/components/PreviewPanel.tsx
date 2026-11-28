@@ -4,6 +4,8 @@ interface PreviewPanelProps {
   signatureHTML: string;
   error: string | null;
   isLoading: boolean;
+  zoom: number;
+  onZoomChange: (z: number) => void;
 }
 
 export function PreviewPanel(props: PreviewPanelProps) {
@@ -13,6 +15,14 @@ export function PreviewPanel(props: PreviewPanelProps) {
         <h2>Vista Previa</h2>
         <p>Los cambios se reflejan automáticamente mientras editas tu información</p>
       </header>
+
+      <div class="preview-zoom" role="group" aria-label="Zoom de vista previa">
+        {[1, 0.75, 0.5].map((z) => (
+          <button type="button" class={`zoom-btn ${props.zoom === z ? 'active' : ''}`} onClick={() => props.onZoomChange(z)}>
+            {Math.round(z * 100)}%
+          </button>
+        ))}
+      </div>
 
       <section class={`preview-container ${!props.signatureHTML ? 'empty' : ''} ${props.isLoading ? 'loading' : ''}`}>
         <Show when={props.isLoading} fallback={
@@ -25,7 +35,7 @@ export function PreviewPanel(props: PreviewPanelProps) {
               <p>Ingresa tu <strong>Nombre</strong> y <strong>Cargo</strong> para visualizar tu firma</p>
             </div>
           }>
-            <div class="preview-signature-wrapper">
+            <div class="preview-signature-wrapper" style={`transform: scale(${props.zoom}); transform-origin: top center; transition: transform 0.2s ease;`}>
               <div class="signature-container" innerHTML={props.signatureHTML} />
             </div>
           </Show>

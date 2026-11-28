@@ -1246,3 +1246,7 @@ select.input-35 option:checked {
   .signature-info-cell { padding-left: 10px; }
 }
 
+.preview-zoom { display: flex; gap: 6px; margin-bottom: 1rem; justify-content: flex-end; }
+.zoom-btn { padding: 4px 10px; border-radius: 6px; border: 1px solid var(--border-color); background: var(--btn-secondary-bg); color: var(--text-primary); font-size: 0.75rem; cursor: pointer; transition: all 0.15s ease; }
+.zoom-btn:hover { background: var(--btn-secondary-hover); border-color: var(--primary-color); }
+.zoom-btn.active { background: var(--button-bg); color: #fff; border-color: var(--button-bg); }

@@ -35,6 +35,7 @@ export function App() {
   const [signatureHTML, setSignatureHTML] = createSignal<string>('');
   const [previewError, setPreviewError] = createSignal<string | null>(null);
   const [activeType, setActiveType] = createSignal<SignatureType>('full');
+  const [previewZoom, setPreviewZoom] = createSignal<number>(1);
   const [statusMessage, setStatusMessage] = createSignal<StatusMessageType | null>(null);
   const [errors, setErrors] = createSignal<Record<string, string>>({});
   const [svgPreview, setSvgPreview] = createSignal<string>('');
@@ -561,6 +562,8 @@ export function App() {
           signatureHTML={signatureHTML()}
           error={previewError()}
           isLoading={isLoading()}
+          zoom={previewZoom()}
+          onZoomChange={setPreviewZoom}
         />
         <ActionButtons
           activeType={activeType()}
