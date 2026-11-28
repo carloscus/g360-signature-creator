@@ -60,6 +60,15 @@ export function App() {
     });
   });
 
+  // Auto-dismiss status messages
+  createEffect(() => {
+    const msg = statusMessage();
+    if (!msg) return;
+    const t = setTimeout(() => setStatusMessage(null), 4000);
+    onCleanup(() => clearTimeout(t));
+  });
+
+
   const handleFieldChange = (field: keyof FormData, value: string | boolean | number) => {
     setFormData(prev => ({ ...prev, [field]: value }));
     // Real-time field validation for critical fields
@@ -524,6 +533,7 @@ export function App() {
     </div>
   );
 }
+
 
 
 
