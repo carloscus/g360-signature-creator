@@ -9,16 +9,18 @@
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
+    "test:e2e": "playwright test",
     "open": "node -e \"const p=require('path');const h=p.resolve('index.html');require('child_process').exec((process.platform==='win32'?'start \"\" \"'+h+'\"':'xdg-open \"'+h+'\"'))\""
   },
   "dependencies": {
     "solid-js": "^1.9.20"
   },
   "devDependencies": {
+    "@playwright/test": "1.65.1",
     "typescript": "^5.9.3",
     "vite": "^8.0.0",
-    "vitest": "^4.1.12",
-    "vite-plugin-solid": "^2.11.17"
+    "vite-plugin-solid": "^2.11.17",
+    "vitest": "^4.1.12"
   },
   "engines": {
     "node": ">=20.19.0"
@@ -26,3 +28,4 @@
   "author": "@carloscus",
   "license": "MIT"
 }
+
