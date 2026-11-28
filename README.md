@@ -7,7 +7,7 @@
 
 > Generador de firmas corporativas CIPSA con interfaz moderna. Genera firmas en 4 formatos: Completa, Media, Corta y Mínima (optimizada para Zimbra/Carbonio).
 
-[![Version](https://img.shields.io/badge/version-2.0.0-blue)](https://github.com)
+[![Version](https://img.shields.io/badge/version-3.1.0-blue)](https://github.com)
 [![Skill](https://img.shields.io/badge/skill-cipsa-green)](https://github.com/carloscus/g360-cli)
 [![SolidJS](https://img.shields.io/badge/SolidJS-1.7-2e4c89?logo=solid)](https://www.solidjs.com)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript)](https://www.typescriptlang.org)
@@ -90,9 +90,9 @@ Generador web de firmas corporativas para CIPSA. Permite crear firmas de correo 
 
 ## Tecnologías
 
-- **SolidJS 1.7** — Framework reactivo (reemplaza React con mejor rendimiento)
-- **TypeScript 5** — Tipado estático estricto
-- **Vite 4.5** — Build tool y dev server con HMR
+- **SolidJS 1.9** — Framework reactivo (reemplaza React con mejor rendimiento)
+- **TypeScript 5.9** — Tipado estático estricto
+- **Vite 8** — Build tool y dev server con HMR
 - **CSS Puro** — Estilos con variables CSS para temas claro/oscuro
 
 ---

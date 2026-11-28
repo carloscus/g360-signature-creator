@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="180" viewBox="0 0 900 180">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#003366"/>
+      <stop offset="100%" stop-color="#00796B"/>
+    </linearGradient>
+  </defs>
+  <rect width="900" height="180" fill="url(#bg)"/>
+  <g stroke="rgba(255,255,255,0.15)" stroke-width="1">
+    <line x1="0" y1="30" x2="900" y2="30"/>
+    <line x1="0" y1="60" x2="900" y2="60"/>
+    <line x1="0" y1="90" x2="900" y2="90"/>
+    <line x1="0" y1="120" x2="900" y2="120"/>
+    <line x1="0" y1="150" x2="900" y2="150"/>
+  </g>
+  <text x="450" y="95" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="40" font-weight="700" fill="#ffffff">CIPSA</text>
+  <text x="450" y="130" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="16" fill="rgba(255,255,255,0.85)">Corporación de Industrias Plásticas S.A.</text>
+</svg>
