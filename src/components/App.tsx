@@ -1,6 +1,7 @@
 import { createSignal, createEffect, Show, onCleanup, onMount } from 'solid-js';
 import { FormData, SignatureType, StatusMessage as StatusMessageType, ValidationResult, DEFAULT_FORM_DATA, AppConfig } from '../types';
 import { useSignatureFormData } from '../hooks/useLocalStorage';
+import { useTheme } from '../hooks/useTheme';
 import { generateSignature, getFileAsBase64, fileToBase64, svgToPngBase64 } from '../utils/signatureGenerator';
 import { copyHTMLToClipboard } from '../utils/clipboard';
 import { validateFields, validateField } from '../utils/validation';
@@ -24,12 +25,6 @@ const DEFAULT_CONFIG: AppConfig = {
   baseSvgCache: {},
 };
 
-function getInitialTheme(): 'light' | 'dark' {
-  const stored = localStorage.getItem('g360-theme');
-  if (stored === 'light' || stored === 'dark') return stored;
-  return window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
-}
-
 export function App() {
   const [formData, setFormData, clearFormData] = useSignatureFormData<FormData>(DEFAULT_FORM_DATA);
   const [signatureHTML, setSignatureHTML] = createSignal<string>('');
@@ -44,7 +39,7 @@ export function App() {
   const [uploadedLogoPreview, setUploadedLogoPreview] = createSignal<string | null>(null);
   const [isSidebarOpen, setIsSidebarOpen] = createSignal(false);
   const [isLoading, setIsLoading] = createSignal(true);
-  const [theme, setTheme] = createSignal<'light' | 'dark'>(getInitialTheme());
+  const { theme, toggleTheme } = useTheme();
   const [sidebarLogo, setSidebarLogo] = createSignal<string>('');
   const [confirmState, setConfirmState] = createSignal<{ message: string; onConfirm: () => void } | null>(null);
   const [showSavedIndicator, setShowSavedIndicator] = createSignal(false);
@@ -54,18 +49,6 @@ export function App() {
   let confirmDialog: HTMLDivElement | undefined;
   let previousSidebarFocus: HTMLElement | null = null;
   let previousConfirmFocus: HTMLElement | null = null;
-
-  const toggleTheme = () => {
-    document.documentElement.classList.add('theme-transition');
-    setTheme(prev => prev === 'dark' ? 'light' : 'dark');
-    setTimeout(() => document.documentElement.classList.remove('theme-transition'), 300);
-  };
-
-  createEffect(() => {
-    const current = theme();
-    document.documentElement.setAttribute('data-theme', current);
-    localStorage.setItem('g360-theme', current);
-  });
 
   let savedTimer: ReturnType<typeof setTimeout> | undefined;
   let savedHideTimer: ReturnType<typeof setTimeout> | undefined;
@@ -615,6 +598,7 @@ export function App() {
     </div>
   );
 }
+
 
 
 
