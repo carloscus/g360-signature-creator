@@ -68,12 +68,12 @@ export function Modal(props: ModalProps) {
 
   return (
     <Show when={props.message}>
-      <div class="modal-overlay" onClick={props.onClose} role="dialog" aria-modal="true" aria-label="Mensaje">
+      <div class="modal-overlay" onClick={props.onClose} role="dialog" aria-modal="true" aria-live="assertive" aria-label="Mensaje">
         <div class={`modal-content modal-${props.message!.type}`} onClick={(e) => e.stopPropagation()} ref={modalContent}>
           <div class={`modal-icon modal-icon-${props.message!.type}`}>
             {icon()}
           </div>
-          <p id="modal-message">{props.message!.text}</p>
+          <p id="modal-message" role="status">{props.message!.text}</p>
           <button type="button" class="modal-close" onClick={props.onClose} aria-label="Cerrar">
             Entendido
           </button>
@@ -82,3 +82,4 @@ export function Modal(props: ModalProps) {
     </Show>
   );
 }
+
