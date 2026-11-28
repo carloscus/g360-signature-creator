@@ -35,5 +35,13 @@
     "vite",
     "cipsa",
     "g360"
-  ]
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/carloscus/g360-signature-creator.git"
+  },
+  "bugs": {
+    "url": "https://github.com/carloscus/g360-signature-creator/issues"
+  },
+  "homepage": "https://carloscus.github.io/g360-signature-creator/"
 }
