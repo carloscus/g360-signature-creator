@@ -1,6 +1,8 @@
-import { createSignal, createEffect, Show, onCleanup } from 'solid-js';
+import { createSignal, createEffect, Show, onCleanup, onMount } from 'solid-js';
 import { FormData, SignatureType, StatusMessage as StatusMessageType, ValidationResult, DEFAULT_FORM_DATA, AppConfig } from '../types';
 import { useSignatureFormData } from '../hooks/useLocalStorage';
+import { useTheme } from '../hooks/useTheme';
+import { useImages } from '../hooks/useImages';
 import { generateSignature, getFileAsBase64, fileToBase64, svgToPngBase64 } from '../utils/signatureGenerator';
 import { copyHTMLToClipboard } from '../utils/clipboard';
 import { validateFields, validateField } from '../utils/validation';
@@ -17,53 +19,30 @@ import { AdvancedConfigSection } from './AdvancedConfigSection';
 
 import '../index.css';
 
-const DEFAULT_CONFIG: AppConfig = {
-  bannerImage: 'images/baner_lineas.svg',
-  defaultLineColor: '#003366',
-  base64Images: {},
-  baseSvgCache: {},
-};
-
-function getInitialTheme(): 'light' | 'dark' {
-  const stored = localStorage.getItem('g360-theme');
-  if (stored === 'light' || stored === 'dark') return stored;
-  return window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
-}
 
 export function App() {
   const [formData, setFormData, clearFormData] = useSignatureFormData<FormData>(DEFAULT_FORM_DATA);
   const [signatureHTML, setSignatureHTML] = createSignal<string>('');
   const [previewError, setPreviewError] = createSignal<string | null>(null);
   const [activeType, setActiveType] = createSignal<SignatureType>('full');
+  const [previewZoom, setPreviewZoom] = createSignal<number>(1);
   const [statusMessage, setStatusMessage] = createSignal<StatusMessageType | null>(null);
   const [errors, setErrors] = createSignal<Record<string, string>>({});
   const [svgPreview, setSvgPreview] = createSignal<string>('');
-  const [iconCache, setIconCache] = createSignal<Record<string, string>>({});
-  const [config, setConfig] = createSignal(DEFAULT_CONFIG);
+  const [sidebarLogo, setSidebarLogo] = createSignal<string>('');
+  const { iconCache, setIconCache, config, setConfig, isLoading, setIsLoading, loadStaticImages } = useImages(setSidebarLogo);
   const [uploadedLogoPreview, setUploadedLogoPreview] = createSignal<string | null>(null);
   const [isSidebarOpen, setIsSidebarOpen] = createSignal(false);
-  const [isLoading, setIsLoading] = createSignal(true);
-  const [theme, setTheme] = createSignal<'light' | 'dark'>(getInitialTheme());
-  const [sidebarLogo, setSidebarLogo] = createSignal<string>('');
+
+  const { theme, toggleTheme } = useTheme();
   const [confirmState, setConfirmState] = createSignal<{ message: string; onConfirm: () => void } | null>(null);
   const [showSavedIndicator, setShowSavedIndicator] = createSignal(false);
   const [isGenerating, setIsGenerating] = createSignal(false);
   let sidebarElement: HTMLElement | undefined;
+  let formElement: HTMLFormElement | undefined;
   let confirmDialog: HTMLDivElement | undefined;
   let previousSidebarFocus: HTMLElement | null = null;
   let previousConfirmFocus: HTMLElement | null = null;
-
-  const toggleTheme = () => {
-    document.documentElement.classList.add('theme-transition');
-    setTheme(prev => prev === 'dark' ? 'light' : 'dark');
-    setTimeout(() => document.documentElement.classList.remove('theme-transition'), 300);
-  };
-
-  createEffect(() => {
-    const current = theme();
-    document.documentElement.setAttribute('data-theme', current);
-    localStorage.setItem('g360-theme', current);
-  });
 
   let savedTimer: ReturnType<typeof setTimeout> | undefined;
   let savedHideTimer: ReturnType<typeof setTimeout> | undefined;
@@ -81,73 +60,14 @@ export function App() {
     });
   });
 
-  const loadStaticImages = async () => {
-    const images: Record<string, string> = {};
-    const svgCache: Record<string, string> = {};
-    const iconBaseNames = [
-      'ubicacion', 'facebook', 'instagram', 'youtube', 'tiktok', 'linkedin',
-      'whatsapp', 'telegram', 'phone_icon', 'mobile_icon', 'email_icon'
-    ];
+  // Auto-dismiss status messages
+  createEffect(() => {
+    const msg = statusMessage();
+    if (!msg) return;
+    const t = setTimeout(() => setStatusMessage(null), 4000);
+    onCleanup(() => clearTimeout(t));
+  });
 
-    try {
-      // Pre-cargar SVGs base en paralelo
-      const iconResults = await Promise.allSettled(
-        iconBaseNames.map(async (icon) => {
-          const response = await fetch(`images/${icon}.svg`);
-          if (!response.ok) throw new Error(`Icon not found: ${icon}.svg`);
-          const svgText = await response.text();
-          const originalPng = await svgToPngBase64(svgText, 20, 20);
-          return { icon, svgText, originalPng };
-        })
-      );
-
-      iconResults.forEach((result) => {
-        if (result.status === 'fulfilled') {
-          svgCache[result.value.icon] = result.value.svgText;
-          images[result.value.icon] = result.value.originalPng;
-        }
-      });
-
-      const bannerBase64 = await getFileAsBase64(config().bannerImage);
-      if (bannerBase64) images.bannerImage = bannerBase64;
-
-      try {
-        const ecoResp = await fetch('images/eco.svg');
-        if (ecoResp.ok) {
-          const ecoSvg = await ecoResp.text();
-          const ecoPng = await svgToPngBase64(ecoSvg, 32, 32);
-          if (ecoPng) images.eco = ecoPng;
-        }
-      } catch (e) { console.warn('No se pudo cargar eco badge:', e); }
-
-      // Logo sidebar como SVG inline (evita problemas de conversión PNG con transforms complejos)
-      try {
-        const logoSvgResp = await fetch('images/logo1.svg');
-        if (logoSvgResp.ok) {
-          let logoSvgText = await logoSvgResp.text();
-          if (!/width=/.test(logoSvgText)) {
-            logoSvgText = logoSvgText.replace(/<svg/, '<svg width="48" height="48"');
-          }
-          const encoded = encodeURIComponent(logoSvgText)
-            .replace(/'/g, '%27')
-            .replace(/"/g, '%22');
-          setSidebarLogo(`data:image/svg+xml,${encoded}`);
-        }
-      } catch (e) {
-        console.warn('No se pudo cargar logo sidebar:', e);
-      }
-
-      setConfig(prev => ({ 
-        ...prev, 
-        base64Images: images,
-        baseSvgCache: svgCache
-      }));
-    } catch (err) {
-      console.error('Error loading images:', err);
-    } finally {
-      setIsLoading(false);
-    }
-  };
 
   const handleFieldChange = (field: keyof FormData, value: string | boolean | number) => {
     setFormData(prev => ({ ...prev, [field]: value }));
@@ -462,6 +382,21 @@ export function App() {
     });
   });
 
+  onMount(() => {
+    if (!formElement) return;
+    const handler = (e: Event) => {
+      const target = e.target as HTMLElement;
+      const h3 = target.closest('h3');
+      if (!h3 || !formElement?.contains(h3)) return;
+      const section = h3.closest('.form-section');
+      if (!section) return;
+      section.classList.toggle('collapsed');
+    };
+    formElement.addEventListener('click', handler);
+    onCleanup(() => formElement?.removeEventListener('click', handler));
+  });
+
+
   return (
     <div class="app-container">
       <button
@@ -513,7 +448,7 @@ export function App() {
           </Show>
         </header>
 
-        <form onSubmit={(e) => e.preventDefault()}>
+        <form ref={formElement} onSubmit={(e) => e.preventDefault()}>
           <PersonalDataSection
             formData={formData()}
             onChange={handleFieldChange}
@@ -561,6 +496,8 @@ export function App() {
           signatureHTML={signatureHTML()}
           error={previewError()}
           isLoading={isLoading()}
+          zoom={previewZoom()}
+          onZoomChange={setPreviewZoom}
         />
         <ActionButtons
           activeType={activeType()}
@@ -596,6 +533,10 @@ export function App() {
     </div>
   );
 }
+
+
+
+
 
 
 
