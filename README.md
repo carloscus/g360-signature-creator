@@ -117,6 +117,14 @@ Abrir http://localhost:3000
 
 ---
 
+
+## Pruebas
+
+```bash
+npm run test        # Vitest (unitarios)
+npm run test:e2e    # Playwright (requiere: npx playwright install)
+```
+
 ## Build y Deploy
 
 ### Build
