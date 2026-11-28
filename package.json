@@ -1,6 +1,6 @@
 {
   "name": "g360-signature-creator",
-  "version": "3.1.0",
+  "version": "3.1.1",
   "description": "Generador de firmas corporativas CIPSA/G360 con SolidJS",
   "type": "module",
   "scripts": {

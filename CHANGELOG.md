@@ -1,5 +1,10 @@
 # Changelog
 
+## [3.1.1] - 2026-11-28
+
+### Changed
+- Pulido de accesibilidad, documentación y metadatos.
+
 ## [3.1.0] - 2026-11-28
 
 ### Added
