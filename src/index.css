@@ -94,7 +94,7 @@
 * { box-sizing: border-box; }
 
 body {
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
   font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -1271,3 +1271,4 @@ select.input-35 option:checked {
 @media (pointer: coarse) {
   .button-40, .banner-upload-button, .banner-reset-button { min-height: 44px; }
 }
+

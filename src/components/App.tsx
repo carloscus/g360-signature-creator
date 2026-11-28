@@ -444,7 +444,7 @@ export function App() {
             </button>
           </div>
           <Show when={showSavedIndicator()}>
-            <span class="auto-save-indicator">Borrador guardado</span>
+            <span class="auto-save-indicator" role="status" aria-live="polite">Borrador guardado</span>
           </Show>
         </header>
 

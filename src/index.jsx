@@ -1,3 +1,5 @@
+import '@fontsource/inter/400.css';
+import '@fontsource/inter/600.css';
 import { render } from 'solid-js/web';
 import { ErrorBoundary } from 'solid-js';
 import { App } from './components/App';
