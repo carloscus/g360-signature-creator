@@ -24,7 +24,7 @@ export function PreviewPanel(props: PreviewPanelProps) {
         ))}
       </div>
 
-      <section class={`preview-container ${!props.signatureHTML ? 'empty' : ''} ${props.isLoading ? 'loading' : ''}`}>
+      <section class={`preview-container ${!props.signatureHTML ? 'empty' : ''} ${props.isLoading ? 'loading' : ''}`} aria-label="Vista previa de la firma">
         <Show when={props.isLoading} fallback={
           <Show when={props.signatureHTML} fallback={
             <div class="preview-placeholder">
@@ -47,4 +47,5 @@ export function PreviewPanel(props: PreviewPanelProps) {
     </main>
   );
 }
+
 
