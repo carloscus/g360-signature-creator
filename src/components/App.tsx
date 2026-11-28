@@ -1,4 +1,4 @@
-import { createSignal, createEffect, Show, onCleanup } from 'solid-js';
+import { createSignal, createEffect, Show, onCleanup, onMount } from 'solid-js';
 import { FormData, SignatureType, StatusMessage as StatusMessageType, ValidationResult, DEFAULT_FORM_DATA, AppConfig } from '../types';
 import { useSignatureFormData } from '../hooks/useLocalStorage';
 import { generateSignature, getFileAsBase64, fileToBase64, svgToPngBase64 } from '../utils/signatureGenerator';
@@ -50,6 +50,7 @@ export function App() {
   const [showSavedIndicator, setShowSavedIndicator] = createSignal(false);
   const [isGenerating, setIsGenerating] = createSignal(false);
   let sidebarElement: HTMLElement | undefined;
+  let formElement: HTMLFormElement | undefined;
   let confirmDialog: HTMLDivElement | undefined;
   let previousSidebarFocus: HTMLElement | null = null;
   let previousConfirmFocus: HTMLElement | null = null;
@@ -463,6 +464,21 @@ export function App() {
     });
   });
 
+  onMount(() => {
+    if (!formElement) return;
+    const handler = (e: Event) => {
+      const target = e.target as HTMLElement;
+      const h3 = target.closest('h3');
+      if (!h3 || !formElement?.contains(h3)) return;
+      const section = h3.closest('.form-section');
+      if (!section) return;
+      section.classList.toggle('collapsed');
+    };
+    formElement.addEventListener('click', handler);
+    onCleanup(() => formElement?.removeEventListener('click', handler));
+  });
+
+
   return (
     <div class="app-container">
       <button
@@ -514,7 +530,7 @@ export function App() {
           </Show>
         </header>
 
-        <form onSubmit={(e) => e.preventDefault()}>
+        <form ref={formElement} onSubmit={(e) => e.preventDefault()}>
           <PersonalDataSection
             formData={formData()}
             onChange={handleFieldChange}
@@ -599,5 +615,7 @@ export function App() {
     </div>
   );
 }
+
+
 
 
