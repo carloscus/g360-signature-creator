@@ -249,6 +249,17 @@ Este proyecto forma parte del ecosistema **G360** para apoyo CRM y gestión de d
 
 ---
 
+
+## Verificación
+
+```powershell
+npm ci
+npm run build && npm run typecheck && npm run test
+```
+
+- Stack: Node.js >= 20.19, npm.
+- Tests: Vitest (unitarios) + Playwright (e2e, opcional).
+
 ## Licencia
 
 MIT License — ver [LICENSE](LICENSE) para más detalles.
@@ -257,3 +268,4 @@ MIT License — ver [LICENSE](LICENSE) para más detalles.
 
 **Marca**: G360 · Isotipo: 3 puntos verticales (gris-verde-gris) + chevron `>`  
 **Signature**: G360 by ccusi · **Powered by**: [g360-signature](https://github.com/carloscus/g360-signature)
+
