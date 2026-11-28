@@ -1259,3 +1259,15 @@ select.input-35 option:checked {
 .form-section.collapsed > :not(h3) { display: none; }
 .preview-placeholder .placeholder-title { font-size: 1rem; font-weight: 600; color: var(--text-primary); margin: 0.25rem 0; }
 .preview-placeholder .placeholder-sub { font-size: 0.8125rem; color: var(--text-secondary); max-width: 320px; margin: 0 auto; line-height: 1.6; }
+.form-section input[type="checkbox"]:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--input-focus-shadow);
+}
+.toggle-label:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--input-focus-shadow);
+  border-radius: 6px;
+}
+@media (pointer: coarse) {
+  .button-40, .banner-upload-button, .banner-reset-button { min-height: 44px; }
+}
