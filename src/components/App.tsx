@@ -18,7 +18,7 @@ import { AdvancedConfigSection } from './AdvancedConfigSection';
 import '../index.css';
 
 const DEFAULT_CONFIG: AppConfig = {
-  bannerImage: 'images/baner_lineas.png',
+  bannerImage: 'images/baner_lineas.svg',
   defaultLineColor: '#003366',
   base64Images: {},
   baseSvgCache: {},
@@ -111,8 +111,14 @@ export function App() {
       const bannerBase64 = await getFileAsBase64(config().bannerImage);
       if (bannerBase64) images.bannerImage = bannerBase64;
 
-      const ecoBase64 = await getFileAsBase64('images/eco.png');
-      if (ecoBase64) images.eco = ecoBase64;
+      try {
+        const ecoResp = await fetch('images/eco.svg');
+        if (ecoResp.ok) {
+          const ecoSvg = await ecoResp.text();
+          const ecoPng = await svgToPngBase64(ecoSvg, 32, 32);
+          if (ecoPng) images.eco = ecoPng;
+        }
+      } catch (e) { console.warn('No se pudo cargar eco badge:', e); }
 
       // Logo sidebar como SVG inline (evita problemas de conversión PNG con transforms complejos)
       try {
@@ -590,3 +596,5 @@ export function App() {
     </div>
   );
 }
+
+
