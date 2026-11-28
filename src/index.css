@@ -1250,3 +1250,6 @@ select.input-35 option:checked {
 .zoom-btn { padding: 4px 10px; border-radius: 6px; border: 1px solid var(--border-color); background: var(--btn-secondary-bg); color: var(--text-primary); font-size: 0.75rem; cursor: pointer; transition: all 0.15s ease; }
 .zoom-btn:hover { background: var(--btn-secondary-hover); border-color: var(--primary-color); }
 .zoom-btn.active { background: var(--button-bg); color: #fff; border-color: var(--button-bg); }
+.main-area { scroll-behavior: smooth; }
+.preview-container { position: sticky; top: 1rem; }
+@media (max-width: 900px) { .preview-container { position: static; } }
