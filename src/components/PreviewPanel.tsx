@@ -31,7 +31,9 @@ export function PreviewPanel(props: PreviewPanelProps) {
               <Show when={props.error}>
                 <p class="inline-error" role="alert">{props.error}</p>
               </Show>
-              <div class="preview-placeholder-icon">✉️</div>\n              <p class="placeholder-title">Tu firma aparecerá aquí</p>\n              <p class="placeholder-sub">Completa <strong>Nombre</strong> y <strong>Cargo</strong> para generar la vista previa en tiempo real.</p>
+              <div class="preview-placeholder-icon" aria-hidden="true"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 7l10 7 10-7"/></svg></div>
+              <p class="placeholder-title">Tu firma aparecerá aquí</p>
+              <p class="placeholder-sub">Completa <strong>Nombre</strong> y <strong>Cargo</strong> para generar la vista previa en tiempo real.</p>
             </div>
           }>
             <div class="preview-signature-wrapper" style={`transform: scale(${props.zoom}); transform-origin: top center; transition: transform 0.2s ease;`}>
