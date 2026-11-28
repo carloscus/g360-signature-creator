@@ -1272,3 +1272,6 @@ select.input-35 option:checked {
   .button-40, .banner-upload-button, .banner-reset-button { min-height: 44px; }
 }
 
+.form-section { transition: background 0.15s ease; }
+.form-section h3 { transition: background 0.15s ease, color 0.15s ease; }
+.form-section h3:hover { background: rgba(0, 121, 107, 0.10); }
