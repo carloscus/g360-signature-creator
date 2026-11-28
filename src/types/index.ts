@@ -60,7 +60,7 @@ export const DEFAULT_FORM_DATA: FormData = {
   name: '',
   position: '',
   email: '',
-  phone: '',
+  phone: '3134200',
   extension: '',
   mobile: '',
   mobile2: '',
