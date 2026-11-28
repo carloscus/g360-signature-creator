@@ -1246,3 +1246,15 @@ select.input-35 option:checked {
   .signature-info-cell { padding-left: 10px; }
 }
 
+.form-section input[type="checkbox"]:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--input-focus-shadow);
+}
+.toggle-label:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--input-focus-shadow);
+  border-radius: 6px;
+}
+@media (pointer: coarse) {
+  .button-40, .banner-upload-button, .banner-reset-button { min-height: 44px; }
+}
